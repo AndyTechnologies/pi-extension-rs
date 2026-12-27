@@ -1,0 +1,59 @@
+{
+  "nodes": [
+    {
+      "id": "root",
+      "type": "container",
+      "props": { "direction": "vertical", "padding": 2 },
+      "children": ["title", "input_name", "checkbox_agree", "button_submit", "notify_area"]
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "props": { "content": "Configuración de la extensión", "style": "heading" }
+    },
+    {
+      "id": "input_name",
+      "type": "input",
+      "props": { "label": "Nombre", "placeholder": "Escribe tu nombre", "value": "" },
+      "actionId": "input_name_change"
+    },
+    {
+      "id": "checkbox_agree",
+      "type": "checkbox",
+      "props": { "label": "Aceptar términos", "checked": false },
+      "actionId": "checkbox_agree_toggle"
+    },
+    {
+      "id": "button_submit",
+      "type": "button",
+      "props": { "label": "Guardar", "variant": "primary" },
+      "actionId": "button_submit_click"
+    },
+    {
+      "id": "notify_area",
+      "type": "notify",
+      "props": { "message": "", "type": "info", "visible": false }
+    }
+  ],
+  "actions": [
+    {
+      "id": "input_name_change",
+      "type": "input_change",
+      "payload": null
+    },
+    {
+      "id": "checkbox_agree_toggle",
+      "type": "checkbox_toggle",
+      "payload": null
+    },
+    {
+      "id": "button_submit_click",
+      "type": "button_click",
+      "payload": null
+    }
+  ],
+  "state": {
+    "form": { "name": "", "agree": false },
+    "submitting": false
+  }
+}

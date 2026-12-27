@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UiDocument",
+  "description": "Modelo declarativo de UI independiente del framework (TUI o GPUI). Serializable, sin closures ni referencias JS.",
+  "type": "object",
+  "required": ["nodes", "actions", "state"],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "props"],
+        "properties": {
+          "id": { "type": "string", "description": "Identificador estable del nodo" },
+          "type": {
+            "type": "string",
+            "enum": ["container", "text", "input", "checkbox", "button", "select", "notify", "widget"],
+            "description": "Tipo de nodo UI"
+          },
+          "props": {
+            "type": "object",
+            "description": "Propiedades del nodo (valores serializables)",
+            "additionalProperties": true
+          },
+          "children": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "IDs de nodos hijo"
+          },
+          "actionId": {
+            "type": "string",
+            "description": "Referencia a una acción UiAction (opcional)"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type"],
+        "properties": {
+          "id": { "type": "string", "description": "Identificador estable de la acción" },
+          "type": {
+            "type": "string",
+            "enum": ["button_click", "input_change", "checkbox_toggle", "select_change", "custom"],
+            "description": "Tipo de acción"
+          },
+          "payload": {
+            "description": "Payload opcional de la acción (valor serializable)"
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "description": "Estado serializable del documento UI",
+      "additionalProperties": true
+    }
+  }
+}
