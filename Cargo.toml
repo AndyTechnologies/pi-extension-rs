@@ -1,6 +1,7 @@
 [workspace]
 members = [
   "research/pocs/wasm-bindgen-facade/sdk",
+  "research/pocs/wasm-worker-isolation/sdk",
 ]
 resolver = "2"
 

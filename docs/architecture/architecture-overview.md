@@ -19,25 +19,33 @@ Los componentes principales son:
 │  • __host.callHost(method, args) → Promise                  │
 │  • Carga e instancia el módulo WASM                         │
 │  • Watchdog por extensión                                   │
+│  • Un Worker por extensión (aislamiento)                    │
 └─────────────────────────────────────────────────────────────┘
                                │
-                               │ wasm-bindgen ABI
+                               │ wasm-bindgen ABI (por Worker)
                                ▼
-┌─────────────────────────────────────────────────────────────┐
-│              pi-ext-sdk (WASM, wasm32-unknown-unknown)      │
-│  • wasm-bindgen + wasm-bindgen-futures (encapsulados)      │
-│  • PiContext.call_host() → Future → await                   │
-│  • run_consumer() (punto de entrada de la extensión)        │
-└─────────────────────────────────────────────────────────────┘
+   ┌─────────────────────────────────────────────────────────┐
+   │              Worker-1: pi-ext-sdk (WASM)                │
+   │  • wasm-bindgen + wasm-bindgen-futures (encapsulados)  │
+   │  • PiContext.call_host() → Future → await               │
+   │  • run_consumer() (punto de entrada de la extensión)    │
+   └─────────────────────────────────────────────────────────┘
+   ┌─────────────────────────────────────────────────────────┐
+   │              Worker-2: pi-ext-sdk (WASM)                │
+   └─────────────────────────────────────────────────────────┘
+   ┌─────────────────────────────────────────────────────────┐
+   │              Worker-N: pi-ext-sdk (WASM)                │
+   └─────────────────────────────────────────────────────────┘
 ```
 
 ## Límites entre componentes
 
 | Frontera | Tecnología | Dirección |
 |----------|-----------|-----------|
-| Host TS ↔ WASM | wasm-bindgen (ABI directa) | Bidireccional |
+| Host TS ↔ Worker (WASM) | wasm-bindgen + MessagePort | Bidireccional |
 | Rust Futures ↔ JS Promises | wasm-bindgen-futures (`JsFuture`) | Bidireccional |
 | Extensión ↔ Host | `__host.callHost` / `run_consumer` | Bidireccional |
+| Watchdog ↔ Worker | `worker.terminate()` | Unidireccional |
 
 ## Decisiones clave (ADRs)
 
@@ -45,18 +53,31 @@ Los componentes principales son:
 |-----|--------|--------|
 | ADR-0001 | Arquitectura de runtime: Core WASM + Node.js / Bun | Aceptado |
 | ADR-0002 | Puente asíncrono: wasm-bindgen + wasm-bindgen-futures encapsulados | Aceptado |
+| ADR-0003 | Aislamiento de extensiones WASM en Workers | Aceptado |
 
-## Estado actual (ODD-00, Track A completado)
+## Estado actual (ODD-00)
 
-- ✅ wasm-bindgen y wasm-bindgen-futures encapsulados en `pi-ext-sdk`
-- ✅ POC verificable en Node.js y Bun
-- ✅ Consumidor sin dependencia directa de wasm-bindgen
-- ✅ Documentación: `docs/research/wasm-bindgen.md`
-- ✅ ADRs: `docs/decisions/ADR-0001`, `docs/decisions/ADR-0002`
+- ✅ Track A: wasm-bindgen SDK abstraction — PASS
+- ✅ Track B: Worker isolation, watchdog, terminación forzada — PASS
+
+### Track A (completado)
+- wasm-bindgen y wasm-bindgen-futures encapsulados en `pi-ext-sdk`
+- Consumidor sin dependencia directa de wasm-bindgen
+- POC verificable en Node.js v26.8.1 y Bun 1.5.0
+- Documentación: `docs/research/wasm-bindgen.md`
+- ADRs: `docs/decisions/ADR-0001`, `docs/decisions/ADR-0002`
+
+### Track B (completado)
+- Worker por extensión con comunicación bidireccional vía MessagePort
+- Watchdog en hilo principal que detecta y termina Workers bloqueados
+- Terminación forzada no afecta al hilo principal ni a otros Workers
+- Recuperación: nuevo Worker creado tras terminación
+- POC verificable en Node.js v26.8.1 y Bun 1.5.0
+- Documentación: `docs/research/wasm-isolation.md`
+- ADR: `docs/decisions/ADR-0003`
 
 ## Pendiente para ODD-00
 
-- Track B: Aislamiento WASM en Worker, watchdog, terminación forzada
 - Track C: Inventario de ExtensionAPI de Pi
 - Track D: UI declarativa TUI/GPUI
 - Track E: Protocolo y contrato semántico (ADR-0005)

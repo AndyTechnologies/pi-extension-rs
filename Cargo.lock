@@ -60,6 +60,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "pi-ext-sdk-worker"
+version = "0.1.0"
+dependencies = [
+ "js-sys",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
